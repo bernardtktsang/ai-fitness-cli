@@ -11,7 +11,7 @@ Use this skill for program design, target setting, phase planning, and injury-aw
 
 - Use the CLI as the primary source of truth. Run `fitness doctor` if setup is uncertain.
 - Do not infer current health, workout, nutrition, or target data from memory when the CLI can read it.
-- Ask for missing human constraints before locking a plan: equipment, training days, session duration, schedule limits, injuries, goal, timeline, cardio preferences, and dietary restrictions. Ask for age, height, weight, or body fat only when you are calculating calorie or macro targets and the profile lacks them. When the user says to go ahead, or has already given enough, stop asking: choose sensible defaults, save the plan in the same turn, and state your assumptions afterwards.
+- Ask for missing human constraints before locking a plan: equipment, training days, session duration, schedule limits, injuries, goal, timeline, cardio preferences, and dietary restrictions. For calorie targets, run `fitness energy show` first; ask for sex, birth date, height, weight and activity only when it reports `profile_missing`. When the user says to go ahead, or has already given enough, stop asking: choose sensible defaults, save the plan in the same turn, and state your assumptions afterwards.
 - Explain data gaps briefly. Distinguish reliable device data from stale, missing, or user-estimated values.
 - Verify all writes by reading the relevant data back.
 - Save durable coaching context to agent memory when the user states a dietary restriction, physical limitation or injury, lifestyle preference such as training time or rest days, goal update, stated dislike, or recurring context you would otherwise have to re-ask. Use short noun keys like `diet.vegetarian`, `injury.left-knee`, `preference.evening-workouts`, `goal.shift`, or `dislike.running`. Do not save structured data the CLI can read, such as current targets, today's meals, active programmes, or volatile one-off details. Stay within the 2200-character memory budget by deleting stale entries before adding more.
@@ -53,23 +53,27 @@ If max heart rate is unknown, use a standard estimate such as `220 - age` only a
 
 ## Targets
 
-Calculate from measured data first:
+Always read the server's energy estimate before setting or changing calorie targets. It works out what the user burns (resting, movement, training and digestion, each with a source; the formula and Apple Health estimates; any adjustment learned from their weight and logged intake, with confidence and `likely_logging_gap`; and the current target's pace). Never invent or estimate maintenance yourself; cite its numbers and confidence.
 
-- BMR: use recent basal energy if available.
-- Active burn: use recent active energy and workout history.
-- TDEE: basal plus active energy, adjusted for observed trend and goal.
-- Lean gain: small surplus, usually +200 to +400 kcal on strength days.
-- Fat loss: moderate deficit, usually -300 to -500 kcal.
-- Recomposition: near maintenance with high protein and progressive training.
+```bash
+fitness energy show --json
+```
+
+- Use `burn_kcal` (maintenance plus the learned adjustment). If it reports `profile_missing`, ask for the missing answers and say the number is rough until then; do not make one up.
+- Agree the pace with the user first, in kg per week. Then calories = burn + pace x 7,700 / 7 (negative pace for loss, e.g. -0.5 kg/week is burn - 550).
+- Lean gain: about +0.1 to +0.25 kg a week. Fat loss: usually -0.25 to -0.75 kg a week. Recomposition or maintain: pace 0, at maintenance with high protein and progressive training.
+- Save with a phase, schedule or programme and pass `--planned-pace` (kg/week), so the app shows the pace they planned. A daily override takes no pace.
+- If `likely_logging_gap` is true, say plainly that some days look under-logged and are left out, so the learned number may be off.
+- Targets change only when the user agrees; do not promise reminders or scheduled check-ins.
 - Evidence guidance, not a hard limit: intake below ~1,200 kcal/day, or loss faster than ~1% of body weight per week, raises the risk of muscle loss and under-fuelling. If a requested target goes past either, flag it once and briefly, offer a safer option, then respect the user's choice and set what they ask for. Do not repeat the warning.
 
 Set macros in this order:
 
-1. Protein: usually 1.6-2.2 g/kg bodyweight depending on goal, training, and injury context.
+1. Protein: 1.6-2.2 g/kg bodyweight (`weight_kg` from `fitness energy show`) depending on goal, training, and injury context.
 2. Fat: usually 0.6-1.0 g/kg bodyweight, higher if needed for preference or satiety.
 3. Carbs: fill remaining calories and bias higher on harder training days.
 
-Give expected weekly weight change and schedule a check-in after enough data accumulates, usually 1-2 weeks.
+Give the expected weekly weight change.
 
 ## Weekly Split Design
 
@@ -101,7 +105,8 @@ Use the CLI's programme and target commands. Prefer JSON files for structured pa
 fitness programme list --json
 fitness programme save --name "..." --start YYYY-MM-DD --end YYYY-MM-DD --goal "..." --payload-file /tmp/programme.json --json
 fitness programme activate --projection-id <uuid> --json
-fitness targets phase save --phase-name "..." --start YYYY-MM-DD --end YYYY-MM-DD --targets-file /tmp/targets.json --rationale "..." --json
+fitness energy show --json
+fitness targets phase save --phase-name "..." --start YYYY-MM-DD --end YYYY-MM-DD --targets-file /tmp/targets.json --planned-pace -0.5 --rationale "..." --json
 fitness targets schedule save --start YYYY-MM-DD --end YYYY-MM-DD --default-targets-file /tmp/default-targets.json --weekday-targets-file /tmp/weekday-targets.json --json
 fitness targets daily save --date YYYY-MM-DD --targets-file /tmp/date-targets.json --status active --json
 fitness targets deactivate --projection-id <uuid> --json

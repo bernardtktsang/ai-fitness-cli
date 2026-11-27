@@ -57,6 +57,7 @@ fitness context brief --include goals,programmes,profile,dashboard,sync,metrics,
 fitness context day --date YYYY-MM-DD --json      # meals, nutrition, Apple Health, workouts, strength sessions
 fitness context trend --weeks 4 --json
 fitness targets show --as-of YYYY-MM-DD --json     # same brief: effective targets and user_set_targets
+fitness energy show --json                         # what the user burns: parts, sources, learned adjustment, confidence, target pace (read before setting calories)
 fitness sync status --json
 fitness health trends --start YYYY-MM-DD --end YYYY-MM-DD --sections health,body,nutrition,trend,workouts,samples --json
 fitness health summary --start YYYY-MM-DD --end YYYY-MM-DD --json

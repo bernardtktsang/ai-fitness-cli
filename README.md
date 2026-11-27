@@ -123,6 +123,7 @@ fitness deleted list
 fitness programme list
 fitness dashboard metrics show
 fitness targets show
+fitness energy show
 ```
 
 For meal logging, omit `eaten_at` when the meal is being logged right now. For a past or specific local meal time, use `eaten_at` as a local naive datetime plus `timezone`, for example `{"eaten_at": "2026-06-06T19:30:00", "timezone": "Asia/Hong_Kong"}`. Offset-only `eaten_at` is accepted, but do not combine an offset datetime with `timezone`.
@@ -136,6 +137,18 @@ Use `fitness --help` or `fitness <command> --help` for the full command list.
 
 Keep this section updated whenever CLI behavior, bundled skills, examples, or
 backend-facing command contracts change.
+
+### 2026-11-28 - Energy estimate (backend item 414)
+
+- New: `fitness energy show` (`get_energy_estimate`): what the user burns a day,
+  worked out by the server (maintenance parts with sources, formula and Apple
+  Health blend, the adjustment learned from weight and logged intake, confidence,
+  `likely_logging_gap`, and the target's pace at this burn and as agreed). The
+  backend registry is now 27 tools.
+- New: `--planned-pace` (kg/week, negative = losing) on `targets phase save`,
+  `targets schedule save` and `programme save`, sent as `planned_pace_kg_per_week`.
+- `fitness-program-design` skill: read `fitness energy show` before setting
+  calories; calories = burn + pace x 7,700 / 7; never invent maintenance.
 
 ### 2026-11-11 - Tool surface v2.1
 

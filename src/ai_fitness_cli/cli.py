@@ -62,6 +62,7 @@ def build_parser() -> argparse.ArgumentParser:
     add_programme_commands(subparsers)
     add_goal_commands(subparsers)
     add_target_commands(subparsers)
+    add_energy_commands(subparsers)
     add_deleted_commands(subparsers)
     add_dashboard_commands(subparsers)
     add_memory_commands(subparsers)
@@ -616,6 +617,7 @@ def add_programme_commands(subparsers: argparse._SubParsersAction) -> None:
     save.add_argument("--start", required=True, help="ISO start date.")
     save.add_argument("--end", required=True, help="ISO end date.")
     save.add_argument("--goal", required=True)
+    add_planned_pace(save)
     add_json_input(save, "payload", required=False)
     add_common_output(save)
     set_remote(
@@ -629,6 +631,7 @@ def add_programme_commands(subparsers: argparse._SubParsersAction) -> None:
                 "start": a.start,
                 "end": a.end,
                 "goal": a.goal,
+                "planned_pace_kg_per_week": a.planned_pace,
                 "payload": json_value(a, "payload"),
             }
         ),
@@ -642,6 +645,26 @@ def add_programme_commands(subparsers: argparse._SubParsersAction) -> None:
         "set_targets",
         lambda a: {"action": "activate", "projection_id": a.projection_id},
     )
+
+
+def add_planned_pace(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--planned-pace",
+        type=float,
+        help="Agreed pace in kg/week (negative = losing, 0 = maintain). Pass it when calories "
+        "come from `fitness energy show`.",
+    )
+
+
+def add_energy_commands(subparsers: argparse._SubParsersAction) -> None:
+    parser = subparsers.add_parser("energy", help="What the user burns a day (server calculator).")
+    nested = parser.add_subparsers(dest="energy_command", required=True)
+    show = nested.add_parser(
+        "show",
+        help="Maintenance parts and sources, learned adjustment, burn, confidence and the target's pace.",
+    )
+    add_common_output(show)
+    set_remote(show, "get_energy_estimate")
 
 
 def add_target_commands(subparsers: argparse._SubParsersAction) -> None:
@@ -662,6 +685,7 @@ def add_target_commands(subparsers: argparse._SubParsersAction) -> None:
     phase_save.add_argument("--status")
     phase_save.add_argument("--programme-id")
     phase_save.add_argument("--rationale")
+    add_planned_pace(phase_save)
     add_json_input(phase_save, "targets")
     add_json_input(phase_save, "weekly_overrides", required=False)
     add_json_input(phase_save, "payload", required=False)
@@ -680,6 +704,7 @@ def add_target_commands(subparsers: argparse._SubParsersAction) -> None:
                 "programme_id": a.programme_id,
                 "rationale": a.rationale,
                 "targets": json_value(a, "targets"),
+                "planned_pace_kg_per_week": a.planned_pace,
                 "weekly_overrides": json_value(a, "weekly_overrides"),
                 "payload": json_value(a, "payload"),
             }
@@ -699,6 +724,7 @@ def add_target_commands(subparsers: argparse._SubParsersAction) -> None:
     schedule_save.add_argument("--phase-name")
     schedule_save.add_argument("--programme-id")
     schedule_save.add_argument("--rationale")
+    add_planned_pace(schedule_save)
     add_json_input(schedule_save, "default_targets", required=False)
     add_json_input(schedule_save, "weekday_targets", required=False)
     add_json_input(schedule_save, "date_overrides", required=False)
@@ -719,6 +745,7 @@ def add_target_commands(subparsers: argparse._SubParsersAction) -> None:
                 "phase_name": a.phase_name,
                 "programme_id": a.programme_id,
                 "rationale": a.rationale,
+                "planned_pace_kg_per_week": a.planned_pace,
                 "default_targets": json_value(a, "default_targets"),
                 "weekday_targets": json_value(a, "weekday_targets"),
                 "date_overrides": json_value(a, "date_overrides"),

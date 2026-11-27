@@ -185,6 +185,9 @@ class CliTests(unittest.TestCase):
         self.assert_command(["programme", "list"], "get_context_brief", {"include": ["programmes"]})
         self.assert_command(["targets", "show", "--as-of", "2026-06-01"], "get_context_brief", {"as_of": "2026-06-01"})
         self.assert_command(["dashboard", "metrics", "show"], "get_context_brief", {"include": ["dashboard"]})
+        self.assert_command(["energy", "show"], "get_energy_estimate", {})
+        result, payload = self.run_cli(["energy", "show", "--json"])
+        self.assertEqual((result, payload["args"]), (0, {"format": "json"}))
 
     def test_timezone_override_is_forwarded_to_remote_command(self) -> None:
         self.assert_command(
@@ -480,7 +483,27 @@ class CliTests(unittest.TestCase):
             {"action": "save", "kind": "weekday_schedule", "start": "2026-06-01", "end": "2026-06-30",
              "weekday_targets": {"monday": {"calories": 2000}}},
         )
+        self.assert_command(
+            ["targets", "phase", "save", "--phase-name", "Cut 1", "--start", "2026-06-01", "--end", "2026-06-30",
+             "--targets-json", '{"calories": 1900}', "--planned-pace", "-0.5"],
+            "set_targets",
+            {"action": "save", "kind": "phase", "phase_name": "Cut 1", "start": "2026-06-01", "end": "2026-06-30",
+             "targets": {"calories": 1900}, "planned_pace_kg_per_week": -0.5},
+        )
+        self.assert_command(
+            ["targets", "schedule", "save", "--projection-id", "s1", "--planned-pace", "0.25"],
+            "set_targets",
+            {"action": "save", "kind": "weekday_schedule", "projection_id": "s1", "planned_pace_kg_per_week": 0.25},
+        )
+        self.assert_command(
+            ["programme", "save", "--name", "Cut", "--start", "2026-06-01", "--end", "2026-08-01", "--goal", "lose fat",
+             "--planned-pace", "-0.25"],
+            "set_targets",
+            {"action": "save", "kind": "programme", "name": "Cut", "start": "2026-06-01", "end": "2026-08-01",
+             "goal": "lose fat", "planned_pace_kg_per_week": -0.25},
+        )
         for argv in (
+            ["targets", "daily", "save", "--date", "2026-06-02", "--targets-json", "{}", "--planned-pace", "-0.5"],
             ["targets", "schedule", "delete", "--projection-id", "p1"],
             ["targets", "validate"],
             ["projections", "list"],
@@ -581,7 +604,7 @@ class CliTests(unittest.TestCase):
                         commands.update(collect(child))
             return commands
 
-        # The 26-tool v2.1 registry minus the tools the CLI deliberately does not expose
+        # The 27-tool v2.1 registry minus the tools the CLI deliberately does not expose
         # (agents keep their own memory and can do arithmetic).
         self.assertEqual(
             collect(cli.build_parser()),
@@ -591,6 +614,7 @@ class CliTests(unittest.TestCase):
                 "log_session", "edit_session", "sync_session_routine", "search_exercises",
                 "get_exercise_progress", "suggest_next", "list_memory", "manage_exercise", "delete_item",
                 "list_recently_deleted", "restore_item", "set_targets", "update_profile", "log_workout",
+                "get_energy_estimate",
             },
         )
 
@@ -689,6 +713,18 @@ class CliTests(unittest.TestCase):
         self.assertIn("injury.left-knee", program_skill)
         self.assertIn("preference.evening-workouts", program_skill)
         self.assertIn("2200-character memory budget", program_skill)
+
+    def test_program_design_skill_reads_energy_before_setting_calories(self) -> None:
+        program_skill = (cli.get_skill_dir("fitness-program-design") / "SKILL.md").read_text()
+        targets = program_skill[program_skill.index("## Targets"):]
+        self.assertIn("fitness energy show", targets)
+        self.assertLess(targets.index("fitness energy show"), targets.index("fitness targets phase save"))
+        self.assertIn("Never invent", targets)
+        self.assertIn("--planned-pace", targets)
+        self.assertIn("burn + pace x 7,700 / 7", targets)
+        self.assertNotIn("BMR: use recent basal energy", program_skill)
+        cli_skill = (cli.get_skill_dir("ascent-ai-cli") / "SKILL.md").read_text()
+        self.assertIn("fitness energy show", cli_skill)
 
     def test_program_design_skill_documents_workout_write(self) -> None:
         program_skill = (cli.get_skill_dir("fitness-program-design") / "SKILL.md").read_text()

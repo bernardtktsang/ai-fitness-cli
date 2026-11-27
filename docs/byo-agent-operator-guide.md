@@ -278,6 +278,15 @@ Activate the intended programme after saving or selecting it:
 fitness programme activate --projection-id <uuid> --json
 ```
 
+Before setting calories, read the server's energy estimate (what the user burns,
+with sources, learned adjustment and confidence). Never invent maintenance: agree a
+pace in kg/week, then calories = burn + pace x 7,700 / 7, and pass the pace with
+`--planned-pace`:
+
+```bash
+fitness energy show --json
+```
+
 Save a phase-level daily target template:
 
 ```bash
@@ -286,6 +295,7 @@ fitness targets phase save \
   --start YYYY-MM-DD \
   --end YYYY-MM-DD \
   --targets-file /tmp/phase-targets.json \
+  --planned-pace -0.25 \
   --weekly-overrides-file /tmp/weekly-overrides.json \
   --rationale "Base daily targets for the current training phase." \
   --json
