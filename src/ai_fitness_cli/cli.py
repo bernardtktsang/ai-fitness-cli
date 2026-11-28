@@ -663,8 +663,13 @@ def add_energy_commands(subparsers: argparse._SubParsersAction) -> None:
         "show",
         help="Maintenance parts and sources, learned adjustment, burn, confidence and the target's pace.",
     )
+    show.add_argument(
+        "--pace",
+        type=float,
+        help="Agreed pace in kg/week (negative to lose); adds suggested calories and macros.",
+    )
     add_common_output(show)
-    set_remote(show, "get_energy_estimate")
+    set_remote(show, "get_energy_estimate", lambda a: compact({"pace_kg_per_week": a.pace}))
 
 
 def add_target_commands(subparsers: argparse._SubParsersAction) -> None:

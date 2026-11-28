@@ -186,6 +186,7 @@ class CliTests(unittest.TestCase):
         self.assert_command(["targets", "show", "--as-of", "2026-06-01"], "get_context_brief", {"as_of": "2026-06-01"})
         self.assert_command(["dashboard", "metrics", "show"], "get_context_brief", {"include": ["dashboard"]})
         self.assert_command(["energy", "show"], "get_energy_estimate", {})
+        self.assert_command(["energy", "show", "--pace", "-0.4"], "get_energy_estimate", {"pace_kg_per_week": -0.4})
         result, payload = self.run_cli(["energy", "show", "--json"])
         self.assertEqual((result, payload["args"]), (0, {"format": "json"}))
 
