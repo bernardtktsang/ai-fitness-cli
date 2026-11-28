@@ -67,7 +67,7 @@ fitness energy show --json
 - Targets change only when the user agrees; do not promise reminders or scheduled check-ins.
 - Evidence guidance, not a hard limit: intake below ~1,200 kcal/day, or loss faster than ~1% of body weight per week, raises the risk of muscle loss and under-fuelling. If a requested target goes past either, flag it once and briefly, offer a safer option, then respect the user's choice and set what they ask for. Do not repeat the warning.
 
-Macros come from the server too. Once the pace is agreed, run `fitness energy show --pace <kg/week> --json` and propose its `suggested_targets` (calories, protein, carbs, fat, fibre) as they are, explained from its `basis`. Only change them when the user asks or gives a reason; then keep protein at 1.6-2.2 g/kg and fat at least 0.5 g/kg, and let carbs fill the rest.
+Macros are a conversation, not a formula. Once the pace is agreed, run `fitness energy show --pace <kg/week> --json`: its `suggested_targets` is an evidence-based starting point and `basis` says how it was worked out. Calories and protein (about 1.6-2.2 g/kg, higher in a deficit) carry the strong evidence; the carb/fat split matters far less when calories match, so decide it with the user from their preferences and training. Share the suggestion briefly, tailor it together, and keep fat at or above about 0.5 g/kg.
 
 Give the expected weekly weight change.
 
