@@ -690,6 +690,7 @@ class CliTests(unittest.TestCase):
         self.assertIn("The server does the meal maths", meal_skill)
         self.assertIn('"nutrition_per": 100', meal_skill)
         self.assertIn('"amount": 250', meal_skill)
+        self.assertIn("Prefer `g` (or `ml` for drinks)", meal_skill)
         self.assertNotIn("recalculate totals, update the log", meal_skill)
 
     def test_program_design_skill_documents_edit_in_place_programme_updates(self) -> None:

@@ -53,6 +53,11 @@ nutrients to `amount`, defaults `portion_description` to "amount unit", and
 returns each item's scaled values and the meal totals. Omit `nutrition_per`
 when the values already cover the whole item.
 
+Prefer `g` (or `ml` for drinks) as the unit, estimating the weight for counted
+or plated food (2 eggs: `amount` 100, `unit` `g`, `portion_description`
+"2 eggs"). The server keeps g/ml amounts as the item's weight, which scales with
+servings and lets the user adjust the item by grams in the app.
+
 When time permits, check personal food history before re-estimating common or
 recurring foods:
 

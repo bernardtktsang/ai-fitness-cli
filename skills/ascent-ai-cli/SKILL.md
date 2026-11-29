@@ -76,6 +76,7 @@ fitness meals update --meal-id <uuid> --file /tmp/meal.json --json
 fitness meals add --title "Protein shake" --calories 250 --protein 30 --json
 fitness meals scale --meal-id <uuid> --servings-scale 1.5 --json
 fitness meals item-update --meal-id <uuid> --item-id <uuid> --item-changes-json '{"servings_scale": 0.5, "calories": 300}' --json
+fitness meals item-update --meal-id <uuid> --item-id <uuid> --item-changes-json '{"servings_scale": 1.25, "amount": 188}' --json
 fitness meals item-delete --meal-id <uuid> --item-id <uuid> --json
 fitness meals delete --meal-id <uuid> --json
 ```
@@ -336,6 +337,7 @@ Item-level fields:
 - `caffeine_mg` (number)
 - `water_ml` (number)
 - `portion_description` (string)
+- `amount` + `unit` (how much was eaten; `g` or `ml` amounts are kept as the item's weight, returned on reads, and scaled with servings)
 - `confidence` (float from 0.0 to 1.0)
 
 Meal-level fields:
