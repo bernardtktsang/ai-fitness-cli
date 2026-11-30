@@ -503,7 +503,31 @@ class CliTests(unittest.TestCase):
             {"action": "save", "kind": "programme", "name": "Cut", "start": "2026-06-01", "end": "2026-08-01",
              "goal": "lose fat", "planned_pace_kg_per_week": -0.25},
         )
+        # Wishlist 419: the agreement fields and the confirmed-below-resting flag.
+        self.assert_command(
+            ["targets", "phase", "save", "--phase-name", "Cut 1", "--start", "2026-06-01", "--end", "2026-06-30",
+             "--targets-json", '{"calories": 1700}', "--planned-pace", "-0.5", "--agreed-burn", "2300",
+             "--agreement-reason", "your weekends are under-logged", "--confirmed-below-resting"],
+            "set_targets",
+            {"action": "save", "kind": "phase", "phase_name": "Cut 1", "start": "2026-06-01", "end": "2026-06-30",
+             "targets": {"calories": 1700}, "planned_pace_kg_per_week": -0.5, "agreed_burn_kcal": 2300,
+             "agreement_reason": "your weekends are under-logged", "confirmed_below_resting": True},
+        )
+        self.assert_command(
+            ["targets", "schedule", "save", "--projection-id", "s1", "--agreement-reason", "mostly your Apple Watch"],
+            "set_targets",
+            {"action": "save", "kind": "weekday_schedule", "projection_id": "s1",
+             "agreement_reason": "mostly your Apple Watch"},
+        )
+        self.assert_command(
+            ["targets", "daily", "save", "--date", "2026-06-02", "--targets-json", '{"calories": 1600}',
+             "--confirmed-below-resting"],
+            "set_targets",
+            {"action": "save", "kind": "daily_override", "date": "2026-06-02", "targets": {"calories": 1600},
+             "confirmed_below_resting": True},
+        )
         for argv in (
+            ["targets", "daily", "save", "--date", "2026-06-02", "--targets-json", "{}", "--agreed-burn", "2300"],
             ["targets", "daily", "save", "--date", "2026-06-02", "--targets-json", "{}", "--planned-pace", "-0.5"],
             ["targets", "schedule", "delete", "--projection-id", "p1"],
             ["targets", "validate"],
@@ -743,6 +767,20 @@ class CliTests(unittest.TestCase):
         with mock.patch("sys.stdout", stdout), self.assertRaises(SystemExit):
             cli.build_parser().parse_args(["energy", "--help"])
         self.assertIn("Three burn estimates", stdout.getvalue())
+
+    def test_program_design_skill_has_the_419_rules(self) -> None:
+        program_skill = (cli.get_skill_dir("fitness-program-design") / "SKILL.md").read_text()
+        targets = program_skill[program_skill.index("## Targets"):]
+        self.assertIn("suggested burn", targets)
+        self.assertIn("recommend ONE action", targets)
+        self.assertIn("ask whether some days were under-logged before suggesting fewer calories", targets)
+        self.assertIn("1,200 kcal (women) or 1,500 kcal (men", targets)
+        self.assertIn("at most 250 kcal per agreement", targets)
+        self.assertIn("500 kcal on at most 2 days a week", targets)
+        self.assertIn('"Safety limit:"', targets)
+        self.assertIn("--agreement-reason", targets)
+        self.assertIn("--confirmed-below-resting", targets)
+        self.assertNotIn("respect the user's choice and set what they ask for", program_skill)
 
     def test_program_design_skill_documents_workout_write(self) -> None:
         program_skill = (cli.get_skill_dir("fitness-program-design") / "SKILL.md").read_text()

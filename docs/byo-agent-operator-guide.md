@@ -279,9 +279,14 @@ fitness programme activate --projection-id <uuid> --json
 ```
 
 Before setting calories, read the server's energy estimate (what the user burns, as
-three estimates with their evidence: details, devices and weight). Never invent maintenance: agree a
-pace in kg/week, then calories = burn + pace x 7,700 / 7, and pass the pace with
-`--planned-pace`:
+three estimates with their evidence: details, devices and weight, plus a suggested burn worked
+from them). Never invent maintenance: agree a pace in kg/week, then calories = suggested burn +
+pace x 7,700 / 7, and pass the pace with `--planned-pace` and a one-line `--agreement-reason`
+(add `--agreed-burn` when you use another burn). The server enforces safety limits on the weekly
+average (1,200 kcal women / 1,500 kcal men or unspecified; not below resting burn without
+`--confirmed-below-resting` after the user agrees; pace at most 1% of body weight a week; at most
+250 kcal change per agreement; single days down to 500 kcal on at most 2 days a week). A
+rejection starts with "Safety limit:" and saves nothing; relay it to the user:
 
 ```bash
 fitness energy show --json

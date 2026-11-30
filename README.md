@@ -138,6 +138,20 @@ Use `fitness --help` or `fitness <command> --help` for the full command list.
 Keep this section updated whenever CLI behavior, bundled skills, examples, or
 backend-facing command contracts change.
 
+### 2026-11-30 - Suggested burn, agreements and safety limits (backend item 419)
+
+- `fitness energy show` now also lists the suggested burn (a fixed weighting of
+  the three estimates, with its reason), what was agreed last time, the real pace
+  from the weight trend, and the safety limits target saves enforce.
+- New on `targets phase save`, `targets schedule save` and `programme save`:
+  `--agreed-burn` (the burn used, when not the suggested one), `--agreement-reason`
+  (one line shown to the user) and `--confirmed-below-resting` (also on
+  `targets daily save`; only after the user agrees).
+- The server rejects target saves past the safety limits with a reason starting
+  "Safety limit:". `fitness-program-design` skill: work calories from the
+  suggested burn, recommend one action, ask about logging first when the weight
+  estimate is far below, relay rejections.
+
 ### 2026-11-28 - Energy estimate (backend item 414)
 
 - New: `fitness energy show` (`get_energy_estimate`): what the user burns a day,

@@ -631,7 +631,7 @@ def add_programme_commands(subparsers: argparse._SubParsersAction) -> None:
                 "start": a.start,
                 "end": a.end,
                 "goal": a.goal,
-                "planned_pace_kg_per_week": a.planned_pace,
+                **agreement_args(a),
                 "payload": json_value(a, "payload"),
             }
         ),
@@ -654,6 +654,37 @@ def add_planned_pace(parser: argparse.ArgumentParser) -> None:
         help="Agreed pace in kg/week (negative = losing, 0 = maintain). Pass it when calories "
         "come from `fitness energy show`.",
     )
+    parser.add_argument(
+        "--agreed-burn",
+        type=int,
+        help="The burn (kcal/day) these targets were worked from. Omit to use the suggested burn "
+        "from `fitness energy show`; if you use another, pass --agreement-reason saying why.",
+    )
+    parser.add_argument(
+        "--agreement-reason",
+        help="One line on why this burn and target, shown to the user "
+        "(e.g. 'mostly your weight trend; logging was reliable').",
+    )
+    add_confirmed_below_resting(parser)
+
+
+def add_confirmed_below_resting(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--confirmed-below-resting",
+        action="store_true",
+        help="Only after explaining why and the user agreeing: allow a weekly average below "
+        "their resting burn.",
+    )
+
+
+def agreement_args(a: argparse.Namespace) -> dict[str, Any]:
+    """The agreement fields of a set_targets save (None/False values are dropped)."""
+    return {
+        "planned_pace_kg_per_week": getattr(a, "planned_pace", None),
+        "agreed_burn_kcal": getattr(a, "agreed_burn", None),
+        "agreement_reason": getattr(a, "agreement_reason", None),
+        "confirmed_below_resting": True if a.confirmed_below_resting else None,
+    }
 
 
 def add_energy_commands(subparsers: argparse._SubParsersAction) -> None:
@@ -662,7 +693,8 @@ def add_energy_commands(subparsers: argparse._SubParsersAction) -> None:
     show = nested.add_parser(
         "show",
         help="Three burn estimates with their evidence (details, devices, weight), their range and "
-        "average, the burn targets use and the target's pace.",
+        "average, the suggested burn, what was agreed last time, the target's planned and real "
+        "pace, and the safety limits target saves enforce.",
     )
     show.add_argument(
         "--pace",
@@ -710,7 +742,7 @@ def add_target_commands(subparsers: argparse._SubParsersAction) -> None:
                 "programme_id": a.programme_id,
                 "rationale": a.rationale,
                 "targets": json_value(a, "targets"),
-                "planned_pace_kg_per_week": a.planned_pace,
+                **agreement_args(a),
                 "weekly_overrides": json_value(a, "weekly_overrides"),
                 "payload": json_value(a, "payload"),
             }
@@ -751,7 +783,7 @@ def add_target_commands(subparsers: argparse._SubParsersAction) -> None:
                 "phase_name": a.phase_name,
                 "programme_id": a.programme_id,
                 "rationale": a.rationale,
-                "planned_pace_kg_per_week": a.planned_pace,
+                **agreement_args(a),
                 "default_targets": json_value(a, "default_targets"),
                 "weekday_targets": json_value(a, "weekday_targets"),
                 "date_overrides": json_value(a, "date_overrides"),
@@ -777,6 +809,7 @@ def add_target_commands(subparsers: argparse._SubParsersAction) -> None:
     daily_save.add_argument("--date", required=True, help="ISO target date.")
     daily_save.add_argument("--status")
     daily_save.add_argument("--rationale")
+    add_confirmed_below_resting(daily_save)
     add_json_input(daily_save, "targets")
     add_json_input(daily_save, "payload", required=False)
     add_common_output(daily_save)
@@ -790,6 +823,7 @@ def add_target_commands(subparsers: argparse._SubParsersAction) -> None:
                 "date": a.date,
                 "status": a.status,
                 "rationale": a.rationale,
+                "confirmed_below_resting": True if a.confirmed_below_resting else None,
                 "targets": json_value(a, "targets"),
                 "payload": json_value(a, "payload"),
             }
