@@ -729,6 +729,21 @@ class CliTests(unittest.TestCase):
         cli_skill = (cli.get_skill_dir("ascent-ai-cli") / "SKILL.md").read_text()
         self.assertIn("fitness energy show", cli_skill)
 
+    def test_energy_show_lists_the_three_estimates(self) -> None:
+        program_skill = (cli.get_skill_dir("fitness-program-design") / "SKILL.md").read_text()
+        targets = program_skill[program_skill.index("## Targets"):]
+        for key in ("`details`", "`devices`", "`weight`", "`range`", "`average`", "`progress`"):
+            self.assertIn(key, targets)
+        self.assertIn("Nothing adjusts the burn or the targets on its own", targets)
+        self.assertNotIn("learned adjustment", program_skill)
+        cli_skill = (cli.get_skill_dir("ascent-ai-cli") / "SKILL.md").read_text()
+        self.assertIn("details, devices and weight estimates", cli_skill)
+        self.assertNotIn("learned adjustment", cli_skill)
+        stdout = io.StringIO()
+        with mock.patch("sys.stdout", stdout), self.assertRaises(SystemExit):
+            cli.build_parser().parse_args(["energy", "--help"])
+        self.assertIn("Three burn estimates", stdout.getvalue())
+
     def test_program_design_skill_documents_workout_write(self) -> None:
         program_skill = (cli.get_skill_dir("fitness-program-design") / "SKILL.md").read_text()
 

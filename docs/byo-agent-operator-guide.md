@@ -278,8 +278,8 @@ Activate the intended programme after saving or selecting it:
 fitness programme activate --projection-id <uuid> --json
 ```
 
-Before setting calories, read the server's energy estimate (what the user burns,
-with sources, learned adjustment and confidence). Never invent maintenance: agree a
+Before setting calories, read the server's energy estimate (what the user burns, as
+three estimates with their evidence: details, devices and weight). Never invent maintenance: agree a
 pace in kg/week, then calories = burn + pace x 7,700 / 7, and pass the pace with
 `--planned-pace`:
 

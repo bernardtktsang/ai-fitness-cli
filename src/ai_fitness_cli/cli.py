@@ -661,7 +661,8 @@ def add_energy_commands(subparsers: argparse._SubParsersAction) -> None:
     nested = parser.add_subparsers(dest="energy_command", required=True)
     show = nested.add_parser(
         "show",
-        help="Maintenance parts and sources, learned adjustment, burn, confidence and the target's pace.",
+        help="Three burn estimates with their evidence (details, devices, weight), their range and "
+        "average, the burn targets use and the target's pace.",
     )
     show.add_argument(
         "--pace",

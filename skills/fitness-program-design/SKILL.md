@@ -53,17 +53,17 @@ If max heart rate is unknown, use a standard estimate such as `220 - age` only a
 
 ## Targets
 
-Always read the server's energy estimate before setting or changing calorie targets. It works out what the user burns (resting, movement, training and digestion, each with a source; the formula and Apple Health estimates; any adjustment learned from their weight and logged intake, with confidence and `likely_logging_gap`; and the current target's pace). Never invent or estimate maintenance yourself; cite its numbers and confidence.
+Always read the server's energy estimate before setting or changing calorie targets. It shows three independent estimates of what the user burns, each with its evidence: `details` (what we'd expect from their answers), `devices` (what Apple Watch or iPhone measured over 28 days, with its `source`) and `weight` (logged intake against the weight trend, with a +/- range and `likely_logging_gap`), plus their `range` and `average` and the current target's pace. An estimate that is not ready yet reports its `progress`. Nothing adjusts the burn or the targets on its own. Never invent or estimate maintenance yourself; cite its numbers.
 
 ```bash
 fitness energy show --json
 ```
 
-- Use `burn_kcal` (maintenance plus the learned adjustment). If it reports `profile_missing`, ask for the missing answers and say the number is rough until then; do not make one up.
+- Use `burn_kcal` (the `details` estimate until a burn is agreed); mention where the other estimates sit. If it reports `profile_missing`, ask for the missing answers and say the number is rough until then; do not make one up.
 - Agree the pace with the user first, in kg per week. Then calories = burn + pace x 7,700 / 7 (negative pace for loss, e.g. -0.5 kg/week is burn - 550).
 - Lean gain: about +0.1 to +0.25 kg a week. Fat loss: usually -0.25 to -0.75 kg a week. Recomposition or maintain: pace 0, at maintenance with high protein and progressive training.
 - Save with a phase, schedule or programme and pass `--planned-pace` (kg/week), so the app shows the pace they planned. A daily override takes no pace.
-- If `likely_logging_gap` is true, say plainly that some days look under-logged and are left out, so the learned number may be off.
+- If `likely_logging_gap` is true, say plainly that some days look under-logged and are left out, so the weight estimate may be off.
 - Targets change only when the user agrees; do not promise reminders or scheduled check-ins.
 - Evidence guidance, not a hard limit: intake below ~1,200 kcal/day, or loss faster than ~1% of body weight per week, raises the risk of muscle loss and under-fuelling. If a requested target goes past either, flag it once and briefly, offer a safer option, then respect the user's choice and set what they ask for. Do not repeat the warning.
 
