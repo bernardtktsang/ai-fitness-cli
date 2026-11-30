@@ -58,6 +58,10 @@ or plated food (2 eggs: `amount` 100, `unit` `g`, `portion_description`
 "2 eggs"). The server keeps g/ml amounts as the item's weight, which scales with
 servings and lets the user adjust the item by grams in the app.
 
+Always give `portion_description` as the everyday amount a person would say
+("½ medium banana", "2 eggs", "1 bowl"), in the language you reply in, never
+just the weight. The app shows it as "1 serving = …" next to the weight.
+
 When time permits, check personal food history before re-estimating common or
 recurring foods:
 
@@ -230,7 +234,7 @@ For meal ideas or variations, use short numbered options with ingredients and to
 - **Use local meal time for past/specified meals:** Use `eaten_at` as a bare datetime such as `2026-05-17T19:00:00` and `timezone` such as `Asia/Hong_Kong`.
 - **Bare local time fallback:** If `eaten_at` is a bare local datetime and `timezone` is omitted, the backend uses the user profile timezone.
 - **Absolute timestamps may use offsets:** Offset-only `eaten_at` such as `2026-05-17T12:00:00+08:00` or `2026-05-17T12:00:00Z` is accepted, but do not include `timezone` with it.
-- **Meal item field `quantity` is rejected:** Do not include `quantity` in meal items. Use `portion_description` (optional string) instead, but the most reliable approach is to encode portion info directly in the item `name` (e.g., "Hash brown (half)").
+- **Meal item field `quantity` is rejected:** Do not include `quantity` in meal items. Use `amount` + `unit` for the weight and `portion_description` for the everyday amount (e.g., "½ hash brown"); keep the item `name` to the food itself.
 - **No nested macro/nutrient objects:** Do not send `macros`, `nutrients`, `nutrition`, or similar nested objects. The backend accepts flat keys only and will reject unknown keys.
 - **Calorie key:** Use `calories` inside each item. Do not use meal-level `calories`, meal-level `total_calories`, or item-level `total_calories`.
 - **Meal JSON timestamp fields:** Use `eaten_at` for local wall-clock meal times and include `timezone`; never use `local_eaten_at`, `eaten_at_timezone`, or `logged_at`.

@@ -336,7 +336,7 @@ Item-level fields:
 - `saturated_fat_g` (number)
 - `caffeine_mg` (number)
 - `water_ml` (number)
-- `portion_description` (string)
+- `portion_description` (string: the everyday amount, e.g. "½ medium banana", not the weight)
 - `amount` + `unit` (how much was eaten; `g` or `ml` amounts are kept as the item's weight, returned on reads, and scaled with servings)
 - `confidence` (float from 0.0 to 1.0)
 
