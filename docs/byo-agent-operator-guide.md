@@ -268,9 +268,14 @@ fitness programme save \
   --start YYYY-MM-DD \
   --end YYYY-MM-DD \
   --goal "Lean gain while preserving conditioning" \
+  --targets-file /tmp/targets.json \
+  --planned-pace 0.2 \
   --payload-file /tmp/programme.json \
   --json
 ```
+
+`--targets-file` holds the daily targets for the programme's dates. Without it no calorie
+target is saved.
 
 Activate the intended programme after saving or selecting it:
 
