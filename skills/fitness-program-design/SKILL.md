@@ -60,11 +60,13 @@ fitness energy show --json
 ```
 
 - Work new calories from the suggested burn (`estimates.suggested.kcal`); mention where the three estimates sit. You may use another burn, but say why and pass it with `--agreed-burn` and `--agreement-reason`. `burn_kcal` is the burn the current targets were agreed at (`details` before the first agreement). If it reports `profile_missing`, ask for the missing answers and say the number is rough until then; do not make one up.
-- When reviewing targets, look at the numbers there and then and recommend ONE action with a one-sentence why: keep the target and accept the new pace, change calories, change the pace, or move more. The user can choose differently.
+- When reviewing targets, look at the numbers there and then and lead with the recommended target, up or down, with a one-sentence why. Then offer to keep the current target and say what pace that means, or to change the pace. Do not call the old target fine when the recommendation differs by 50+ kcal. The user can choose differently.
+- When a pace is already agreed, `fitness energy show` gives the recommended target: the latest suggested burn at that pace, inside the safety limits. Use that number rather than working out your own. If no pace is agreed, ask for it first.
+- If the user keeps their target, save the pace they gave with `fitness profile pace --kg-per-week <pace>`, or `--declined` if they would rather not set one.
 - If the weight estimate sits far below the others (or `likely_logging_gap` is true), ask whether some days were under-logged before suggesting fewer calories.
 - Agree the pace with the user first, in kg per week. Then calories = burn + pace x 7,700 / 7 (negative pace for loss, e.g. -0.5 kg/week is burn - 550).
 - Lean gain: about +0.1 to +0.25 kg a week. Fat loss: usually -0.25 to -0.75 kg a week. Recomposition or maintain: pace 0, at maintenance with high protein and progressive training.
-- Save with a phase, schedule or programme and pass `--planned-pace` (kg/week) and a one-line `--agreement-reason` the user will see (e.g. "mostly your weight trend; logging was reliable"), so the app shows what was set with the coach. A daily override takes no pace or reason.
+- Save with a phase, schedule or programme and pass `--planned-pace` (kg/week) and a one-line `--agreement-reason` the user will see (e.g. "mostly your weight trend; logging was reliable"), so the app shows what was set with the coach. A daily override takes no pace or reason. A programme on its own holds no calorie target: pass `--targets-file` with it (saved for its dates) or save a phase, and never say a target was saved unless the result shows it.
 - Targets change only when the user agrees; do not promise reminders or scheduled check-ins.
 - Safety limits, enforced by the server on every target save (weekly average, weekday and date targets included): never below 1,200 kcal (women) or 1,500 kcal (men, or sex not given); not below the resting burn unless you explained why and the user agreed (then pass `--confirmed-below-resting`, never on your own); pace at most 1% of body weight a week; the weekly average changes by at most 250 kcal per agreement (step bigger changes). Single days may go to 500 kcal on at most 2 days a week (e.g. 5:2). A rejected save starts with "Safety limit:" and saves nothing: tell the user the reason plainly and offer the nearest safe option; never try to get around it.
 
@@ -100,7 +102,7 @@ Use the CLI's programme and target commands. Prefer JSON files for structured pa
 
 ```bash
 fitness programme list --json
-fitness programme save --name "..." --start YYYY-MM-DD --end YYYY-MM-DD --goal "..." --payload-file /tmp/programme.json --json
+fitness programme save --name "..." --start YYYY-MM-DD --end YYYY-MM-DD --goal "..." --targets-file /tmp/targets.json --planned-pace -0.5 --payload-file /tmp/programme.json --json
 fitness programme activate --projection-id <uuid> --json
 fitness energy show --json
 fitness targets phase save --phase-name "..." --start YYYY-MM-DD --end YYYY-MM-DD --targets-file /tmp/targets.json --planned-pace -0.5 --rationale "..." --json

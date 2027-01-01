@@ -253,9 +253,12 @@ fitness targets schedule save --projection-id <uuid> --weekday-targets-file /tmp
 fitness targets daily save --date YYYY-MM-DD --targets-file /tmp/d.json --json
 fitness targets deactivate --projection-id <uuid> --json   # retire a phase, schedule or programme (reversible)
 fitness programme list --json
-fitness programme save --name "Name" --start YYYY-MM-DD --end YYYY-MM-DD --goal "..." --payload-file /tmp/p.json --json
+fitness programme save --name "Name" --start YYYY-MM-DD --end YYYY-MM-DD --goal "..." --targets-file /tmp/t.json --payload-file /tmp/p.json --json
 fitness programme activate --projection-id <uuid> --json
 ```
+
+A programme on its own holds no calorie target: pass `--targets-file` with it (saved for its
+dates) or save a phase. Never say a target was saved unless the result shows it.
 
 User-set targets: the user can override any daily target in the Ascent app. Target
 writes (`targets daily save`, `targets schedule save`, `targets phase save`) never change
@@ -270,6 +273,7 @@ Profile, week start and dashboard:
 fitness profile show --json
 fitness profile update --profile-file /tmp/profile.json --json
 fitness profile week-start sun --json               # mon | sun | sat
+fitness profile pace --kg-per-week -0.4 --json      # pace agreed, calorie target unchanged (--declined: they'd rather not set one)
 fitness dashboard metrics show --json
 fitness dashboard metrics set --today calories,protein_g,steps --week calories,protein_g,steps --json
 fitness dashboard metrics set --primary-today deficit_kcal --today deficit_kcal,calories,protein_g --week deficit_kcal,workouts --json

@@ -404,6 +404,21 @@ def add_profile_commands(subparsers: argparse._SubParsersAction) -> None:
     add_common_output(week_start)
     set_remote(week_start, "update_profile", lambda a: {"week_start": a.day})
 
+    pace = nested.add_parser(
+        "pace",
+        help="Save the weekly pace the user agreed while keeping their calorie target, or that "
+        "they declined to set one. When the target changes too, pass --planned-pace to the target save.",
+    )
+    answer = pace.add_mutually_exclusive_group(required=True)
+    answer.add_argument("--kg-per-week", type=float, help="Negative = losing, 0 = maintain (-2 to 2).")
+    answer.add_argument("--declined", action="store_true", help="They'd rather not set a pace; don't ask again.")
+    add_common_output(pace)
+    set_remote(
+        pace,
+        "update_profile",
+        lambda a: {"calorie_pace": {"declined": True} if a.declined else {"pace_kg_per_week": a.kg_per_week}},
+    )
+
 
 def add_meal_commands(subparsers: argparse._SubParsersAction) -> None:
     parser = subparsers.add_parser("meals", help="Nutrition meal reads/writes.")
@@ -618,6 +633,8 @@ def add_programme_commands(subparsers: argparse._SubParsersAction) -> None:
     save.add_argument("--end", required=True, help="ISO end date.")
     save.add_argument("--goal", required=True)
     add_planned_pace(save)
+    # Saved as a phase over the programme's dates; without them no calorie target is set.
+    add_json_input(save, "targets", required=False)
     add_json_input(save, "payload", required=False)
     add_common_output(save)
     set_remote(
@@ -631,6 +648,7 @@ def add_programme_commands(subparsers: argparse._SubParsersAction) -> None:
                 "start": a.start,
                 "end": a.end,
                 "goal": a.goal,
+                "targets": json_value(a, "targets"),
                 **agreement_args(a),
                 "payload": json_value(a, "payload"),
             }

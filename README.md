@@ -138,6 +138,18 @@ Use `fitness --help` or `fitness <command> --help` for the full command list.
 Keep this section updated whenever CLI behavior, bundled skills, examples, or
 backend-facing command contracts change.
 
+### 2026-12-23 - Recommended target and pace (backend item 436)
+
+- New: `fitness profile pace --kg-per-week -0.4` saves the weekly pace agreed while the
+  calorie target stays as it is; `--declined` records that the user would rather not set one.
+- New: `programme save --targets-json/--targets-file` saves daily targets with the
+  programme, for its dates. Without them the server sets no calorie target and says so, and
+  it rejects targets placed inside `--payload-file`.
+- `fitness energy show` now includes the recommended target: the latest suggested burn at the
+  agreed pace, inside the safety limits. The weight estimate is ready with 14 logged days and
+  4 weigh-ins, the first and last at least 21 days apart.
+- `fitness-program-design` skill: lead with the recommended target instead of keeping the old one.
+
 ### 2026-11-30 - Suggested burn, agreements and safety limits (backend item 419)
 
 - `fitness energy show` now also lists the suggested burn (a fixed weighting of

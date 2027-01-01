@@ -443,6 +443,15 @@ class CliTests(unittest.TestCase):
         self.assert_command(["profile", "week-start", "sun"], "update_profile", {"week_start": "sun"})
         self.assert_command(["profile", "update", "--profile-json", '{"injuries": ["knee"]}'], "update_profile",
                             {"profile": {"injuries": ["knee"]}})
+        self.assert_command(["profile", "pace", "--kg-per-week", "-0.4"], "update_profile",
+                            {"calorie_pace": {"pace_kg_per_week": -0.4}})
+        self.assert_command(["profile", "pace", "--kg-per-week", "0"], "update_profile",
+                            {"calorie_pace": {"pace_kg_per_week": 0.0}})
+        self.assert_command(["profile", "pace", "--declined"], "update_profile",
+                            {"calorie_pace": {"declined": True}})
+        for argv in (["profile", "pace"], ["profile", "pace", "--declined", "--kg-per-week", "0"]):
+            with mock.patch("sys.stderr"):
+                self.assertEqual(self.run_cli(argv)[0], 2)
         self.assert_command(["goals", "save", "--title", "Lift 3x", "--id", "g1"], "update_profile",
                             {"goal": {"action": "save", "title": "Lift 3x", "goal_id": "g1"}})
         self.assert_command(["goals", "archive", "--id", "g1"], "update_profile",
@@ -502,6 +511,13 @@ class CliTests(unittest.TestCase):
             "set_targets",
             {"action": "save", "kind": "programme", "name": "Cut", "start": "2026-06-01", "end": "2026-08-01",
              "goal": "lose fat", "planned_pace_kg_per_week": -0.25},
+        )
+        self.assert_command(
+            ["programme", "save", "--name", "Cut", "--start", "2026-06-01", "--end", "2026-08-01", "--goal", "lose fat",
+             "--targets-json", '{"calories": 1900}', "--planned-pace", "-0.25"],
+            "set_targets",
+            {"action": "save", "kind": "programme", "name": "Cut", "start": "2026-06-01", "end": "2026-08-01",
+             "goal": "lose fat", "targets": {"calories": 1900}, "planned_pace_kg_per_week": -0.25},
         )
         # Wishlist 419: the agreement fields and the confirmed-below-resting flag.
         self.assert_command(
@@ -772,7 +788,8 @@ class CliTests(unittest.TestCase):
         program_skill = (cli.get_skill_dir("fitness-program-design") / "SKILL.md").read_text()
         targets = program_skill[program_skill.index("## Targets"):]
         self.assertIn("suggested burn", targets)
-        self.assertIn("recommend ONE action", targets)
+        self.assertIn("lead with the recommended target", targets)
+        self.assertIn("fitness profile pace", targets)
         self.assertIn("ask whether some days were under-logged before suggesting fewer calories", targets)
         self.assertIn("1,200 kcal (women) or 1,500 kcal (men", targets)
         self.assertIn("at most 250 kcal per agreement", targets)
